@@ -11,12 +11,14 @@ HAS coordinates multi-agent engineering work inside an Orca session. A **Main Or
 Clone this repository and run the one-command setup. The installer automatically queries your local Orca runtime, detects which AI providers and models your account has available, configures `skills/hybrid-orchestrator/roles.json` for your machine, and installs all 11 skills + global instructions into `~/.codex`.
 
 ```powershell
-git clone https://github.com/VANIE20/Hybrid-Agent-Stack-Template.git
-cd Hybrid-Agent-Stack-Template
+git clone https://github.com/VANIE20/Hybrid-Agent-Stack-Skills.git
+cd Hybrid-Agent-Stack-Skills
 node --test
 node scripts/install.mjs setup
 ```
 
+> **Or ask your AI agent directly:** Paste this repo URL (`https://github.com/VANIE20/Hybrid-Agent-Stack-Skills.git`) in Orca/Codex and ask it to clone the repo and run `node scripts/install.mjs setup`.
+>
 > **Preview before installing:** Run `node scripts/install.mjs preview` to see which models HAS detects for each role and which files will be created before writing anything.
 
 ---
