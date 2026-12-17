@@ -35,12 +35,83 @@ node scripts/install.mjs setup
 
 ---
 
-## Prerequisites
+## Prerequisites (Required vs. Optional)
 
-- **Git** and **Node.js 24+**
-- **Orca** (running locally) with **Codex** signed in and Orca's built-in `orchestration` skill available
-- **Optional — Obsidian Project Memory:** To use scoped Obsidian handoffs and checkpoint notes across sessions, install the `obsidian-project-memory` user skill in `~/.codex/skills/obsidian-project-memory/` and connect your own Obsidian vault. HAS does not bundle that helper; all 11 HAS skills install and work even without it.
-- **Optional — Local Graphify:** For opt-in AST symbol/dependency queries, see [docs/graphify.md](docs/graphify.md).
+### Required
+| Tool | Why it is needed | How to check |
+|---|---|---|
+| **Git** | Clone this repo and manage project checkpoints | `git --version` |
+| **Node.js 24+** | Runs the installer, auto-model detector, tests, and health checks | `node --version` |
+| **Orca (running locally)** | Provides native multi-agent orchestration and the built-in `orchestration` skill | `orca status --environment local --json` |
+| **Codex (signed in via Orca)** | Primary host where HAS installs global instructions (`~/.codex/AGENTS.md`) and discovers all 11 skills | `orca agent installed --environment local --json` |
+
+### Optional *(not required — safe to skip)*
+| Tool | Status | When you would want it |
+|---|---|---|
+| **Additional Orca providers** *(Antigravity, Claude, GitHub Copilot, etc.)* | **Optional** | Only if you want different models for specific roles (for example, Antigravity for UI). If you only have Codex, HAS automatically routes every role to your Codex models. |
+| **Obsidian + `obsidian-project-memory` skill** | **Optional** | Only if you want persistent session handoffs and checkpoint notes saved in an Obsidian vault. Install `obsidian-project-memory` separately in `~/.codex/skills/obsidian-project-memory/` and connect your own vault. All 11 HAS skills install and work without it. |
+| **Local Graphify (`graphifyy`)** | **Optional** | Only if you want opt-in AST symbol/dependency graph queries on large Python/JS/TS codebases. Requires Python 3.11.5–3.14 and `uv`. See [docs/graphify.md](docs/graphify.md). |
+
+---
+
+## Step-by-Step Installation Guide
+
+Follow these steps on a fresh machine:
+
+### Step 1: Install Required Tools
+1. Install **Git** (https://git-scm.com/) and **Node.js 24+** (https://nodejs.org/).
+2. Install **Orca**, open it so the local Orca runtime is running, and sign in to **Codex** inside Orca.
+3. *(Optional)* Sign in to any extra providers you want to use (such as Antigravity, Claude, or GitHub Copilot).
+
+### Step 2: Verify Orca Is Ready
+Open a terminal (PowerShell or shell) and confirm your local tools respond:
+
+```powershell
+git --version
+node --version
+orca agent installed --environment local --json
+```
+
+Make sure `codex` appears in the installed agents list.
+
+### Step 3: Clone This Repository
+
+```powershell
+git clone https://github.com/VANIE20/Hybrid-Agent-Stack-Skills.git
+cd Hybrid-Agent-Stack-Skills
+```
+
+### Step 4: Preview Detected Models *(Optional, Recommended)*
+Check which models HAS will auto-select for your account and which files will be installed — without modifying anything yet:
+
+```powershell
+node scripts/install.mjs preview
+```
+
+### Step 5: Run One-Command Setup
+Run the installer to auto-configure `skills/hybrid-orchestrator/roles.json` for your Orca models, install all 11 skills + the global `AGENTS.md` block into `~/.codex`, and validate Codex skill discovery:
+
+```powershell
+node scripts/install.mjs setup
+```
+
+*(Optional sanity check before or after setup: run `node --test` to verify all unit tests pass.)*
+
+### Step 6: Verify Everything Works
+Run the read-only health check:
+
+```powershell
+node scripts/doctor.mjs
+```
+
+- **PASS** on Node, Git, Orca runtime, skill discovery, HAS installation, and all 7 `Route <role>` checks means you are ready to go.
+- **WARNING / NOT APPLICABLE** on optional items (`Project memory helper`, `Memory binding`, `Graphify`) is completely normal if you skipped those optional add-ons.
+- Open a **fresh Orca / Codex chat** in any of your Git projects to start using HAS!
+
+### Step 7: Optional Add-Ons *(Skip If Not Needed)*
+- **To add Obsidian memory later:** Install the `obsidian-project-memory` skill into `~/.codex/skills/obsidian-project-memory/`, register your Obsidian vault, then open your target project in Orca and ask:
+  > *"Initialize this project using Hybrid Agent Stack. Use `Projects/<your-project-name>` in AI-Agent and create it if missing."*
+- **To add Graphify later:** Follow [docs/graphify.md](docs/graphify.md) (`uv tool install --no-build --python 3.14 graphifyy==0.9.130`).
 
 ---
 
