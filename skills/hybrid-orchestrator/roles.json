@@ -1,0 +1,58 @@
+{
+  "main": {
+    "skill": "hybrid-orchestrator",
+    "stack": "PG",
+    "agent": "codex",
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "fallbacks": []
+  },
+  "planner": {
+    "skill": "agent-planning",
+    "stack": "GM",
+    "agent": "codex",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "fallbacks": []
+  },
+  "ui": {
+    "skill": "agent-ui-ux",
+    "stack": "G",
+    "agent": "antigravity",
+    "model": "gemini-4-neon",
+    "effort": "high",
+    "fallbacks": []
+  },
+  "developer": {
+    "skill": "agent-development",
+    "stack": "MA",
+    "agent": "codex",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "fallbacks": []
+  },
+  "qa": {
+    "skill": "agent-qa",
+    "stack": "GM",
+    "agent": "codex",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "fallbacks": []
+  },
+  "reviewer": {
+    "skill": "agent-security",
+    "stack": "MPA",
+    "agent": "codex",
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "fallbacks": []
+  },
+  "knowledge": {
+    "skill": "obsidian-memory",
+    "stack": "A",
+    "agent": "codex",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "fallbacks": []
+  }
+}

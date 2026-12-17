@@ -1,0 +1,6 @@
+has-backup.json
+has-restart.json
+.has-*.tmp
+node_modules/
+.DS_Store
+Thumbs.db

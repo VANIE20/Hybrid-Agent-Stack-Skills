@@ -1,0 +1,126 @@
+# Hybrid Agent Stack (HAS)
+
+A clean, portable engineering orchestration skill pack for **Orca** and **Codex**.
+
+HAS coordinates multi-agent engineering work inside an Orca session. A **Main Orchestrator** handles planning, scoped delegation, independent QA/security review, Git checkpoints, and optional Obsidian project memory — without adding any background server, file watcher, or automatic Git hooks.
+
+---
+
+## Quick Start (Automatic Model Detection)
+
+Clone this repository and run the one-command setup. The installer automatically queries your local Orca runtime, detects which AI providers and models your account has available, configures `skills/hybrid-orchestrator/roles.json` for your machine, and installs all 11 skills + global instructions into `~/.codex`.
+
+```powershell
+git clone https://github.com/VANIE20/Hybrid-Agent-Stack-Template.git
+cd Hybrid-Agent-Stack-Template
+node --test
+node scripts/install.mjs setup
+```
+
+> **Preview before installing:** Run `node scripts/install.mjs preview` to see which models HAS detects for each role and which files will be created before writing anything.
+
+---
+
+## Prerequisites
+
+- **Git** and **Node.js 24+**
+- **Orca** (running locally) with **Codex** signed in and Orca's built-in `orchestration` skill available
+- **Optional — Obsidian Project Memory:** To use scoped Obsidian handoffs and checkpoint notes across sessions, install the `obsidian-project-memory` user skill in `~/.codex/skills/obsidian-project-memory/` and connect your own Obsidian vault. HAS does not bundle that helper; all 11 HAS skills install and work even without it.
+- **Optional — Local Graphify:** For opt-in AST symbol/dependency queries, see [docs/graphify.md](docs/graphify.md).
+
+---
+
+## Automatic Model Routing
+
+Every user and workplace has different providers and models enabled in Orca (Codex, Antigravity, Claude, GitHub Copilot, etc.).
+
+During `node scripts/install.mjs setup` (or `install` / `update`), HAS runs [scripts/configure-models.mjs](scripts/configure-models.mjs) to:
+
+1. Query `orca agent installed --environment local --json`
+2. Inspect each installed provider's live catalog via `orca agent models --agent <provider> --environment local --json`
+3. Keep any role route that already matches your live catalog, and automatically pick the best available provider, model, and reasoning effort for any missing route:
+   - **High-reasoning roles** (`main`, `planner`, `reviewer`, `ui`): flagship / default high-effort models
+   - **Balanced roles** (`developer`, `qa`): coding / balanced models (`high` for developer, `medium` for QA)
+   - **Lightweight role** (`knowledge`): fast / low-effort model when available
+
+### Re-detect or customize models anytime
+
+```powershell
+# Preview detected models for your current Orca account
+node scripts/configure-models.mjs
+
+# Update only missing/unavailable routes in roles.json
+node scripts/configure-models.mjs --write
+
+# Re-detect every role from scratch for your current Orca catalog
+node scripts/configure-models.mjs --write --force
+
+# Sync updated roles.json into ~/.codex and validate discovery
+node scripts/install.mjs update
+node scripts/install.mjs validate
+```
+
+You can also edit `skills/hybrid-orchestrator/roles.json` directly and run `node scripts/install.mjs update`. To skip automatic model detection during install, pass `--no-auto-models`.
+
+---
+
+## Using HAS on Your Projects
+
+1. Open any Git repository in **Orca** with **Codex**.
+2. To initialize a project with Obsidian memory, ask:
+   > *"Initialize this project using Hybrid Agent Stack. Use `Projects/<your-project-name>` in AI-Agent and create it if missing."*
+3. For day-to-day work, just start a fresh chat and describe your engineering task (or say *"continue"* to recover the latest verified checkpoint).
+
+Only a small project `AGENTS.md` (and any project-specific rules you add) belongs inside your application repository. Keep credentials, personal vault notes, and `~/.codex/has-backup.json` out of Git.
+
+---
+
+## Health Checks, Updates & Rollback
+
+### Check operational health
+
+```powershell
+node scripts/doctor.mjs
+node scripts/doctor.mjs --json
+```
+
+`doctor.mjs` checks Node, Git, Orca runtime, skill discovery, installed role routes against your live provider catalogs, optional Obsidian memory binding (if declared in `AGENTS.md`), Codex notification/hooks status, and optional Graphify availability — read-only and without printing secrets or raw configs.
+
+### Update or roll back installation
+
+```powershell
+# Update installed skills after pulling changes
+node scripts/install.mjs update
+node scripts/install.mjs validate
+
+# Undo the last HAS install or update (restores your original ~/.codex/AGENTS.md)
+node scripts/install.mjs rollback
+```
+
+The installer stores a local recovery backup in `~/.codex/has-backup.json` and refuses to overwrite conflicting manual edits, symlinks, or invalid UTF-8 files.
+
+---
+
+## Included Skills (11)
+
+| Skill | Purpose |
+|---|---|
+| `hybrid-orchestrator` | Main coordinator workflow, task schema, gates, and native Orca dispatch (`dispatch.mjs`, `roles.json`, `graphify.mjs`) |
+| `model-routing` | Provider, model, and reasoning-effort verification rules |
+| `session-recovery` | Scoped context and Git/handoff recovery at session start |
+| `project-initialization` | Clean project onboarding and workspace setup |
+| `agent-planning` | Scoped implementation planning and acceptance criteria |
+| `agent-development` | Disciplined, incremental TDD implementation |
+| `agent-ui-ux` | UI/UX design review and visual verification |
+| `agent-qa` | Independent read-only QA and verification gates |
+| `agent-security` | Independent security, diff, and risk review |
+| `git-checkpoint` | Clean, isolated local Git checkpoint workflow |
+| `obsidian-memory` | Single-writer scoped Obsidian memory guard (`writer.mjs`) |
+
+See [docs/upstream.md](docs/upstream.md) for methodology references and license boundaries.
+
+---
+
+## License
+
+MIT License — Copyright (c) 2026 VANIE20. See [LICENSE](LICENSE).
